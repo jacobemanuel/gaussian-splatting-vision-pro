@@ -4,18 +4,20 @@
 
 A controlled study of one training choice in 3D Gaussian Splatting, from public CAD models to measurements on the headset. Each CAD model is rendered from 150 viewpoints spread evenly over a Fibonacci sphere, Gaussian splats are trained from those images, and the study measures how faithful the trained models are to the CAD original and what they cost to render.
 
-`3D Gaussian Splatting` · `visionOS` · `Metal` · `Swift` · `Python` · `PyTorch` · `CUDA` · `Blender` · `Google Cloud` · `Experimental Design` · `Reproducible Research`
+[See this project on majewski.studio](https://majewski.studio/#p1)
+
+`3D Gaussian Splatting` · `CAD` · `visionOS` · `Metal` · `Swift` · `Python` · `PyTorch` · `CUDA` · `Blender` · `Google Cloud` · `Experimental design` · `Reproducible research`
 
 | My role | Setting | Scale | Public scope |
 |---|---|---|---|
-| End to end: study design, training and scoring pipeline, the visionOS measurement app, every session on the headset, statistics and the release | Research at the Technical University of Munich in 2026, together with [Qing Cheng](https://cvg.cit.tum.de/members/cheq) and supervised at [Prof. Daniel Cremers' Chair of Computer Vision and Artificial Intelligence](https://cvg.cit.tum.de/members/cremers). Apple Vision Pro and NVIDIA L4 GPUs on Google Cloud | 470 trained splat models, 203,520 per-view scores, 195 measurement windows on the headset, a 6.4 GB release of 3,553 files | Question, method, engineering and evidence standards, and the view rig as tested code. Results, the rest of the code and data are not public |
+| End to end: study design, training and scoring pipeline, the visionOS measurement app, every session on the headset, statistics and the release | Research at the Technical University of Munich in 2026, together with [Qing Cheng](https://cvg.cit.tum.de/members/cheq) and supervised at [Prof. Daniel Cremers' Chair of Computer Vision and Artificial Intelligence](https://cvg.cit.tum.de/members/cremers). The headset and NVIDIA L4 GPUs on Google Cloud | 470 trained splat models, 203,520 per-view scores, 195 measurement windows on the headset, a 6.4 GB release of 3,553 files | Question, method, engineering and evidence standards, and the view rig as tested code. Results, the rest of the code and data are not public |
 
 ## In short
 
 - **The problem.** Training choices in 3D Gaussian Splatting mostly get judged by one benchmark number on a desktop GPU. On a standalone headset a model also has to be cheap enough to draw for both eyes at 90 to 100 Hz, within the thermal limits of a headset.
 - **What I did.** I isolated one training choice and followed it from public CAD models to the headset: renders from 150 viewpoints on a Fibonacci sphere around each model, 470 trained models scored on the views they were trained on and on views they never saw, and a native visionOS app that measures what each model costs on the device.
-- **The result.** The choice changes both how faithful the model is, on unseen views too, and what it costs the headset to draw it. How much depends strongly on the object. On the device the display mode turned out to be part of the measurement: under the same conditions the 90 and 100 Hz modes moved the median GPU time by up to 55%, so the two are never pooled.
-- **The evidence.** Five recompute commands rebuild every reported number from the raw records, and the offline one runs 374 checks with 0 mismatches. The method and the engineering are on this page, and the timing patch is [an open pull request to MetalSplatter](https://github.com/scier/MetalSplatter/pull/73). The results, code and data are private for now.
+- **The result.** The choice changes both how faithful the model is, on unseen views too, and what it costs the headset to draw it. How much depends strongly on the object. On the device the display mode turned out to be part of the measurement. Under the same conditions the 90 and 100 Hz modes moved the median GPU time by up to 55%, so the two are never pooled.
+- **The evidence.** Five recompute commands rebuild every reported number from the raw records, and the offline one runs 374 checks with 0 mismatches. The method and the engineering are on this page, and the timing patch is [an open pull request to MetalSplatter](https://github.com/scier/MetalSplatter/pull/73). The results, the rest of the code and the data stay private for now.
 
 **In numbers**
 
@@ -47,14 +49,14 @@ flowchart LR
     I --> A
 ```
 
-![The 150 cameras on a Fibonacci sphere around the jet engine model, each showing the picture it takes](media/view-rig.gif)
+[![The 150 cameras on a Fibonacci sphere around the jet engine model, each showing the picture it takes](media/view-rig.gif)](https://majewski.studio/assets/work/gs-view-rig.mp4)
 
 *The view rig around one of the CAD models: 150 cameras on a Fibonacci sphere, each with the picture it takes.*
 
 - **Ground truth I control.** Five detailed public CAD models. They go from a gearbox with a cutaway housing and a turbofan engine to a Formula 1 car and an industrial plant with 13,129 mesh parts and 2.56 million triangles. Each is rendered from 150 directions spread evenly over a Fibonacci sphere, with one Blender Cycles rig. There's no capture noise and no pose estimation. So every difference I measure comes from the splats.
 - **A controlled comparison.** In the main study both sides of every comparison start from the same bytes and share cameras, seeds and schedule. The only difference between them is the choice I studied. Several model sizes and three training seeds on every object, in two experiments. In one of them each model gets scored on the 150 views it was trained on. The other trains on 120 views and scores just the 30 it never saw.
 - **Training at scale.** One patched OpenSplat binary trains every model for 30,000 steps on NVIDIA L4 GPUs on Google Cloud. The binary is identified by its SHA-256. Every model gets audited against its configuration. The largest follow-up ran under a cost guard, and a watchdog on a second machine was ready to stop the VM.
-- **Scoring that looks at the object.** Depending on the object it fills a median of 7 to 13 % of each image, and as little as 2.5 %. So a whole-image score would mostly grade empty background. Fidelity is object-masked LPIPS, view by view. The scores come from my own EWA splat rasterizer in NumPy, independent of the trainer's CUDA code. Confidence intervals use a hierarchical bootstrap with 10,000 resamples. And I fixed the smallest effect worth reporting before any result existed.
+- **Scoring that looks at the object.** Depending on the object it fills a median of 7 to 13% of each image, and as little as 2.5%. So a whole-image score would mostly grade empty background. Fidelity is object-masked LPIPS, view by view. The scores come from my own EWA splat rasterizer in NumPy, independent of the trainer's CUDA code. Confidence intervals use a hierarchical bootstrap with 10,000 resamples. And I fixed the smallest effect worth reporting before any result existed.
 
 *Status: complete. Training and scoring are done for both experiments and so are the audits.*
 
@@ -81,7 +83,7 @@ Frame rate alone isn't enough on a headset, so I built a native visionOS measure
 
 ## What I learned on the headset
 
-- **The display mode is part of the measurement.** Two early sessions with the same conditions ran at 90 Hz and at 100 Hz. The median GPU time per condition moved by −6 % to +55 %. It wasn't visible inside one export, only when I compared two exports of identical conditions. From then on I never pooled windows across modes.
+- **The display mode is part of the measurement.** Two early sessions with the same conditions ran at 90 Hz and at 100 Hz. The median GPU time per condition moved by −6% to +55%. It only showed up when I compared two exports of identical conditions. From then on I never pooled windows across modes.
 - **Lighting doesn't control the mode.** The protocol could have fixed the refresh mode if the room's lighting controlled it. I tested that with a palindromic lamp sequence (on, on, off, off, off, off, on, on, so a linear drift over time cancels out) in three repetitions. I wrote down the pass criterion an hour before the first window. The mode wasn't controllable so it stays a recorded factor. The lighting is standardised anyway.
 - **A watchdog bug, modelled and fixed without a new build.** Mid-campaign, visionOS killed the app five times. Crash reports showed the main thread decoding the growing on-device checkpoints. I calibrated the scan time against checkpoint size (0.79 s plus 0.099 s per MB, with the 10 s watchdog limit at about 80 to 90 MB) and finished on the same build. I exported each completed stage and checked its hash. Then I archived the copy and replaced the on-device file with a stub. No accepted window was lost or repeated.
 - **Failures stay in the record.** 75 block attempts produced the 195 windows. 18 of them ended at the gates with no window. The study reports every one, including the stalls whose cause was never proven.
@@ -135,7 +137,7 @@ This page is a portfolio case study of the question, the method and the engineer
 
 ## Credits
 
-The images on this page are renders of, or Gaussian splat models trained from, these models, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: mesh parts joined and each model centred; the rifle's stray placeholder cube removed.
+The images on this page are renders of, or Gaussian splat models trained from, these models, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: mesh parts joined and each model centred. I also removed the rifle's stray placeholder cube.
 
 - ["Gearbox (Propeller Turbine)"](https://sketchfab.com/3d-models/gearbox-propeller-turbine-9c5f775f4c4b447496c9846ce7638b4b) by [T-FLEX CAD ST](https://sketchfab.com/tflexcad)
 - ["Industrial Plant"](https://sketchfab.com/3d-models/industrial-plant-ee3e0660c7d84699a07ea96fe88063e9) by [MEC CAD](https://sketchfab.com/mec_cad)

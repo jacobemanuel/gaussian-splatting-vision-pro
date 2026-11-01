@@ -4,7 +4,7 @@
 
 A small piece of the study: the camera rig every CAD model is rendered with, taken out with its tests. It gives the same camera poses as the study's render script. Nothing in it touches the training choice or the results, which stay private.
 
-![The 150 cameras on a Fibonacci sphere around one of the CAD models, each showing the picture it takes](../../media/view-rig.gif)
+[![The 150 cameras on a Fibonacci sphere around one of the CAD models, each showing the picture it takes](../../media/view-rig.gif)](https://majewski.studio/assets/work/gs-view-rig.mp4)
 
 ## What it does
 
