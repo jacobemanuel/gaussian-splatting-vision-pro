@@ -1,8 +1,8 @@
-![A gearbox, a jet engine, a Formula 1 car and a carbine rifle, four of the CAD models in the study, rendered in Blender Cycles](media/hero.jpg)
+[![The 150 cameras on a Fibonacci sphere around the jet engine model, each showing the picture it takes](media/view-rig.gif)](https://majewski.studio/assets/work/gs-view-rig.mp4)
 
-# Gaussian Splatting on Apple Vision Pro
+# From CAD to 3D Gaussian Splats
 
-A controlled study of one training choice in 3D Gaussian Splatting, from public CAD models to measurements on the headset. Each CAD model is rendered from 150 viewpoints spread evenly over a Fibonacci sphere, Gaussian splats are trained from those images, and the study measures how faithful the trained models are to the CAD original and what they cost to render.
+I rendered each of five CAD models from 150 angles in Blender and trained Gaussian splats on the images. I tested how a training choice affected image quality and GPU time on Apple Vision Pro.
 
 [See this project on majewski.studio](https://majewski.studio/#p1)
 
@@ -49,9 +49,9 @@ flowchart LR
     I --> A
 ```
 
-[![The 150 cameras on a Fibonacci sphere around the jet engine model, each showing the picture it takes](media/view-rig.gif)](https://majewski.studio/assets/work/gs-view-rig.mp4)
+<img width="440" src="media/hero.jpg" alt="Four of the five CAD models rendered in Blender">
 
-*The view rig around one of the CAD models: 150 cameras on a Fibonacci sphere, each with the picture it takes.*
+*Four of the five CAD models I rendered in Blender Cycles.*
 
 - **Ground truth I control.** Five detailed public CAD models. They go from a gearbox with a cutaway housing and a turbofan engine to a Formula 1 car and an industrial plant with 13,129 mesh parts and 2.56 million triangles. Each is rendered from 150 directions spread evenly over a Fibonacci sphere, with one Blender Cycles rig. There's no capture noise and no pose estimation. So every difference I measure comes from the splats.
 - **A controlled comparison.** In the main study both sides of every comparison start from the same bytes and share cameras, seeds and schedule. The only difference between them is the choice I studied. Several model sizes and three training seeds on every object, in two experiments. In one of them each model gets scored on the 150 views it was trained on. The other trains on 120 views and scores just the 30 it never saw.
