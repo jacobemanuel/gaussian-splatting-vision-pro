@@ -2,7 +2,7 @@
 
 # From CAD to 3D Gaussian Splats
 
-I rendered each of five CAD models from 150 angles in Blender and trained Gaussian splats on the images. I tested how a training choice affected image quality and GPU time on Apple Vision Pro.
+How much of a CAD model’s detail can I keep in a smaller set of splats? I rendered five objects from 150 angles each in Blender and trained 470 models from those images. Then I timed selected models on Apple Vision Pro.
 
 [See this project on majewski.studio](https://majewski.studio/#p1)
 
@@ -10,14 +10,14 @@ I rendered each of five CAD models from 150 angles in Blender and trained Gaussi
 
 | My role | Setting | Scale | Public scope |
 |---|---|---|---|
-| End to end: study design, training and scoring pipeline, the visionOS measurement app, every session on the headset, statistics and the release | Research at the Technical University of Munich in 2026, together with [Qing Cheng](https://cvg.cit.tum.de/members/cheq) and supervised at [Prof. Daniel Cremers' Chair of Computer Vision and Artificial Intelligence](https://cvg.cit.tum.de/members/cremers). The headset and NVIDIA L4 GPUs on Google Cloud | 470 trained splat models, 203,520 per-view scores, 195 measurement windows on the headset, a 6.4 GB release of 3,553 files | Question, method, engineering and evidence standards, and the view rig as tested code. Results, the rest of the code and data are not public |
+| I designed the experiment, trained and scored the models, built the visionOS measurement app and ran the headset tests | Technical University of Munich, 2026. I work with [Qing Cheng](https://cvg.cit.tum.de/members/cheq) at [Prof. Daniel Cremers’ Chair of Computer Vision and Artificial Intelligence](https://cvg.cit.tum.de/members/cremers) | Five CAD objects, 470 models, 203,520 image scores including repeat measurements, 195 measurement windows on one headset | [Camera rig and tests](code/view-rig), [GPU timing patch](https://github.com/scier/MetalSplatter/pull/73), method and selected results |
 
 ## In short
 
-- **The problem.** Training choices in 3D Gaussian Splatting mostly get judged by one benchmark number on a desktop GPU. On a standalone headset a model also has to be cheap enough to draw for both eyes at 90 to 100 Hz, within the thermal limits of a headset.
-- **What I did.** I isolated one training choice and followed it from public CAD models to the headset: renders from 150 viewpoints on a Fibonacci sphere around each model, 470 trained models scored on the views they were trained on and on views they never saw, and a native visionOS app that measures what each model costs on the device.
-- **The result.** The choice changes both how faithful the model is, on unseen views too, and what it costs the headset to draw it. How much depends strongly on the object. On one Apple Vision Pro, drawing base colour only, the variant of the choice that reached the same quality with a quarter of the splats held 100 Hz with eight copies on screen, where the other variant fell to 72 to 75 Hz. On the device the display mode turned out to be part of the measurement. Under the same conditions the 90 and 100 Hz modes moved the median GPU time by up to 55%, so the two are never pooled.
-- **The evidence.** Five recompute commands rebuild every reported number from the raw records, and the offline one runs 374 checks with 0 mismatches. The method and the engineering are on this page, and the timing patch is [an open pull request to MetalSplatter](https://github.com/scier/MetalSplatter/pull/73). The full results, the rest of the code and the data stay private for now.
+- **Image quality.** I wrote a NumPy renderer to compare each reconstruction with the original CAD renders. I evaluated both training views and views the model had never seen.
+- **Model size.** In one offline comparison, the two training variants gave similar image quality on one object’s training views using base colour alone. One needed **75% fewer splats**. The size of the effect varied by object.
+- **On the headset.** In a separate test on one Apple Vision Pro, I displayed eight copies at once and rendered base colour only. The smaller model held **100 Hz**. The other ran at **72 to 75 Hz**. I analysed the 90 Hz and 100 Hz display modes separately because median GPU time shifted by up to 55% between them.
+- **What you can check.** Run the [camera rig tests](code/view-rig) to check the viewpoints or read the [changes I proposed to MetalSplatter](https://github.com/scier/MetalSplatter/pull/73) to see how I collected GPU timestamps.
 
 **In numbers**
 
@@ -31,9 +31,9 @@ I rendered each of five CAD models from 150 angles in Blender and trained Gaussi
 
 ## The question
 
-3D Gaussian Splatting turns a set of images into a cloud of soft, coloured ellipsoids that render in real time. A desktop GPU has no trouble with that. The headset has to render every frame for both eyes and keep pace with a display running at 90 to 100 Hz. It also has to stay inside the thermal limits of a headset and hold up while the user walks around the object.
+A Gaussian splat is a small, soft patch of colour when projected onto the screen. A headset has to draw enough of them for both eyes to keep the object recognisable as you move around it. Each extra patch can cost time on the GPU.
 
-Splat pipelines make a lot of design choices during training and most of them get judged by one number on a benchmark. I isolated one of those choices and followed it to the device. The study asks how faithful the model is, on the views it was trained on and on views it never saw, and what it costs the headset to draw it. That takes a controlled experiment offline and a measurement app on the headset.
+I wanted to know whether a model that looks good in an offline comparison also fits within a frame on the headset. I varied one training choice, checked the reconstructions against known views of the CAD objects and then timed the models on the device.
 
 ## From CAD model to splat to score
 
@@ -90,10 +90,10 @@ Frame rate alone isn't enough on a headset, so I built a native visionOS measure
 
 ## Findings, in broad strokes
 
-- The choice I studied changes both how faithful the model is, on unseen views too, and what it costs the headset to draw it. How much depends strongly on the object. With a single benchmark object the conclusion would depend on which object was picked.
+- The effect on image quality varied across objects and was also present on unseen views. A test on a single object would have missed that variation.
 - A follow-up experiment of 98 trainings narrowed down where the effect comes from. I planned and hashed it before it started.
 
-Detailed results are not public.
+The full results and the exact training configurations remain private.
 
 ## Guarding against wrong results
 
@@ -133,7 +133,7 @@ The view rig is in [`code/view-rig`](code/view-rig): the 150 directions on a Fib
 
 ## Scope
 
-This page is a portfolio case study of the question, the method and the engineering. Apart from the view rig, the results, the code, the trained models and the per-view records are not published here. I generated all of the data myself, from public models.
+The camera rig, tests, timing patch and selected results are public. I keep the full training and analysis code, raw measurements, trained models and per-view scores private. I generated the training images from the public models credited below.
 
 ## Credits
 
